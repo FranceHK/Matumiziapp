@@ -5,6 +5,18 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+import java.util.Properties
+import java.io.FileInputStream
+
+// Release upload key. If android/app/key.properties exists the release build
+// is signed with that key; otherwise (e.g. a fresh clone without the keystore)
+// it falls back to the debug key so the project still builds.
+val keystoreProperties = Properties()
+val keystorePropertiesFile = file("key.properties")
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+}
+
 android {
     namespace = "com.matumizi.app"
     compileSdk = flutter.compileSdkVersion
