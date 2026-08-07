@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/providers/security_provider.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/neumorphic_box.dart';
 import '../../../core/widgets/pill_field.dart';
 import '../../authentication/screens/login_screen.dart';
-import '../../authentication/services/auth_api_service.dart';
+import '../../authentication/services/local_account_service.dart';
 import '../providers/onboarding_providers.dart';
 
 /// Currencies offered at sign-up, laid out three to a row.
@@ -60,9 +59,9 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
     try {
-      final auth = await ref
-          .read(authApiServiceProvider)
-          .signup(
+      final account = await ref
+          .read(localAccountServiceProvider)
+          .createAccount(
             email: _email.text.trim(),
             password: _password.text,
             firstName: _firstName.text.trim(),
@@ -70,16 +69,15 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             phone: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
             currencyCode: _currency,
           );
-      await ref.read(secureStorageProvider).write('auth_token', auth.token);
 
       final repo = ref.read(userProfileRepositoryProvider);
       await repo.create(
-        id: auth.id,
-        firstName: auth.firstName,
-        lastName: auth.lastName,
-        email: auth.email,
-        phone: auth.phone,
-        currencyCode: auth.currencyCode,
+        id: account.id,
+        firstName: account.firstName,
+        lastName: account.lastName,
+        email: account.email,
+        phone: account.phone,
+        currencyCode: account.currencyCode,
       );
       await ref.read(settingsProvider.notifier).setCurrency(_currency);
       ref.read(onboardingControllerProvider.notifier).setComplete();
@@ -87,7 +85,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
         context.go('/');
         await AppDialogs.showSnack(context, 'Karibu Smart Spend! 🎉');
       }
-    } on AuthApiException catch (e) {
+    } on LocalAccountException catch (e) {
       if (mounted) {
         await AppDialogs.showSnack(context, e.message, error: true);
       }
