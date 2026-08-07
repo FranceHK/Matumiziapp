@@ -21,9 +21,6 @@ dependencies:
   # Navigation
   go_router: ^17.2.3
 
-  # Networking (prepared for future cloud sync)
-  dio: ^5.11.0
-
   # Local database (offline-first)
   drift: 2.29.0
   drift_flutter: 0.2.4
