@@ -7,7 +7,6 @@ import '../../../core/config/app_config.dart';
 import '../../../core/constants/profile_banners.dart';
 import '../../../core/models/app_settings.dart';
 import '../../../core/providers/notification_provider.dart';
-import '../../../core/providers/security_provider.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/services/avatar_store.dart';
 import '../../../core/utils/formatters.dart';
@@ -139,7 +138,6 @@ class SettingsScreen extends ConsumerWidget {
     );
     if (confirmed != true || !context.mounted) return;
 
-    await ref.read(secureStorageProvider).delete('auth_token');
     await ref.read(authStateProvider.notifier).disablePin();
     await ref.read(settingsProvider.notifier).setAppLockEnabled(false);
     if (!context.mounted) return;
