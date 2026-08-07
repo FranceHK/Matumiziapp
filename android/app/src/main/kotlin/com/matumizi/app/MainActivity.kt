@@ -1,4 +1,4 @@
-package com.magicdesign.smartspend
+package com.matumizi.app
 
 import io.flutter.embedding.android.FlutterFragmentActivity
 
