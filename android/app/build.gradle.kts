@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.magicdesign.smartspend"
+    namespace = "com.matumizi.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
