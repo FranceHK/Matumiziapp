@@ -2,14 +2,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/providers/security_provider.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/pill_field.dart';
 import '../../onboarding/providers/onboarding_providers.dart';
 import '../../onboarding/screens/register_screen.dart';
-import '../services/auth_api_service.dart';
+import '../services/local_account_service.dart';
 
 /// Log in to an existing account (created via [RegisterScreen]).
 class LoginScreen extends ConsumerStatefulWidget {
@@ -38,29 +37,48 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
     try {
-      final auth = await ref
-          .read(authApiServiceProvider)
-          .login(email: _email.text.trim(), password: _password.text);
-      await ref.read(secureStorageProvider).write('auth_token', auth.token);
+      final email = _email.text.trim();
+      final accounts = ref.read(localAccountServiceProvider);
+      final account = await accounts.accountByEmail(email);
+      if (account == null) {
+        if (mounted) {
+          await AppDialogs.showSnack(
+            context,
+            'Hakuna akaunti kwa barua pepe hii. Bonyeza "Sign up" kuanza.',
+            error: true,
+          );
+        }
+        return;
+      }
+      final ok = await accounts.verifyPassword(
+        email: email,
+        password: _password.text,
+      );
+      if (!ok) {
+        if (mounted) {
+          await AppDialogs.showSnack(
+            context,
+            'Barua pepe au neno la siri si sahihi.',
+            error: true,
+          );
+        }
+        return;
+      }
 
       final repo = ref.read(userProfileRepositoryProvider);
       await repo.create(
-        id: auth.id,
-        firstName: auth.firstName,
-        lastName: auth.lastName,
-        email: auth.email,
-        phone: auth.phone,
-        currencyCode: auth.currencyCode,
+        id: account.id,
+        firstName: account.firstName,
+        lastName: account.lastName,
+        email: account.email,
+        phone: account.phone,
+        currencyCode: account.currencyCode,
       );
-      await ref.read(settingsProvider.notifier).setCurrency(auth.currencyCode);
+      await ref.read(settingsProvider.notifier).setCurrency(account.currencyCode);
       ref.read(onboardingControllerProvider.notifier).setComplete();
       if (mounted) {
         context.go('/');
         await AppDialogs.showSnack(context, 'Karibu tena! 👋');
-      }
-    } on AuthApiException catch (e) {
-      if (mounted) {
-        await AppDialogs.showSnack(context, e.message, error: true);
       }
     } catch (e) {
       if (mounted) {
