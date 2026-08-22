@@ -36,3 +36,8 @@
 # Secrets & environment files
 .env
 .env.*
+
+# Android release signing (never commit — losing this = can't update the app on Play Store)
+android/app/key.properties
+*.jks
+*.keystore
