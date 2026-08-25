@@ -30,7 +30,7 @@ class LegalScreen extends StatelessWidget {
 }
 
 const List<String> termsBody = [
-  'App hii (Smart Spend) ni kwa ajili ya matumizi yako binafsi ya kufuatilia '
+  'App hii (Matumizi Leo) ni kwa ajili ya matumizi yako binafsi ya kufuatilia '
       'mapato na matumizi yako.',
   'Taarifa zote unazoweka — miamala, bajeti, akaunti za pesa — zinahifadhiwa '
       'ndani ya kifaa chako pekee. Wewe pekee ndiye unayehusika na usahihi wa '

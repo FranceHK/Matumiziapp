@@ -162,7 +162,7 @@ class SecurityScreen extends ConsumerWidget {
         SectionHeader(
           title: pinConfigured ? 'Ufunguo wa App' : 'Weka ufunguo wa App',
           subtitle: pinConfigured
-              ? 'Linda Smart Spend kwa PIN ya namba 4'
+              ? 'Linda Matumizi Leo kwa PIN ya namba 4'
               : 'Weka PIN kulinda data yako',
         ),
         const SizedBox(height: 8),

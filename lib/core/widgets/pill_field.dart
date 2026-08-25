@@ -17,6 +17,8 @@ class PillField extends StatelessWidget {
     this.textCapitalization = TextCapitalization.none,
     this.textInputAction,
     this.obscureText = false,
+    this.suffixIcon,
+    this.onSuffixTap,
     this.validator,
     this.onFieldSubmitted,
   });
@@ -28,6 +30,8 @@ class PillField extends StatelessWidget {
   final TextCapitalization textCapitalization;
   final TextInputAction? textInputAction;
   final bool obscureText;
+  final IconData? suffixIcon;
+  final VoidCallback? onSuffixTap;
   final String? Function(String?)? validator;
   final ValueChanged<String>? onFieldSubmitted;
 
@@ -67,6 +71,20 @@ class PillField extends StatelessWidget {
             child: Icon(icon, size: 24, color: scheme.onSurfaceVariant),
           ),
           prefixIconConstraints: const BoxConstraints(minWidth: 0),
+          suffixIcon: suffixIcon != null
+              ? GestureDetector(
+                  onTap: onSuffixTap,
+                  child: Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: Icon(
+                      suffixIcon,
+                      size: 22,
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
+                )
+              : null,
+          suffixIconConstraints: const BoxConstraints(minWidth: 0),
           // Keep the message clear of the pill's rounded edge.
           errorStyle: TextStyle(color: scheme.error),
         ),

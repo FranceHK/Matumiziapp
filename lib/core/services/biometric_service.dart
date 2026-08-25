@@ -51,7 +51,7 @@ class BiometricService {
   /// problems like "no fingerprint enrolled on this phone" are visible to the
   /// user instead of looking like the feature is simply broken.
   Future<BiometricOutcome> authenticate({
-    String reason = 'Thibitisha ili kufungua Smart Spend',
+    String reason = 'Thibitisha ili kufungua Matumizi Leo',
   }) async {
     try {
       final ok = await _auth.authenticate(

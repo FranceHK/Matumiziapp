@@ -41,7 +41,7 @@ Future<Uint8List> buildListPdf({
         ),
         pw.SizedBox(height: 4),
         pw.Text(
-          'Orodha Yangu · SmartSpend',
+          'Orodha Yangu · Matumizi Leo',
           style: pw.TextStyle(fontSize: 11, color: PdfColors.grey600),
         ),
         pw.SizedBox(height: 12),
@@ -140,7 +140,7 @@ Future<Uint8List> buildListPdf({
         pw.SizedBox(height: 4),
         pw.Center(
           child: pw.Text(
-            'Imetengenezwa na SmartSpend',
+            'Imetengenezwa na Matumizi Leo',
             style: pw.TextStyle(fontSize: 9, color: PdfColors.grey600),
           ),
         ),

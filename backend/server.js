@@ -33,6 +33,10 @@ function issueToken(userId) {
 
 app.get('/health', (req, res) => res.json({ ok: true }));
 
+// ---------------------------------------------------------------------------
+// Signup — create account directly (no OTP).
+// Body: { email, password, firstName, lastName, phone, currencyCode }
+// ---------------------------------------------------------------------------
 app.post('/api/auth/signup', async (req, res) => {
   const { email, password, firstName, lastName, phone, currencyCode } =
     req.body ?? {};
@@ -85,6 +89,10 @@ app.post('/api/auth/signup', async (req, res) => {
   }
 });
 
+// ---------------------------------------------------------------------------
+// Login — verify credentials and return JWT directly (no OTP).
+// Body: { email, password }
+// ---------------------------------------------------------------------------
 app.post('/api/auth/login', async (req, res) => {
   const { email, password } = req.body ?? {};
   const normalizedEmail = String(email ?? '').trim().toLowerCase();
@@ -230,5 +238,5 @@ app.delete('/api/backup', requireAuth, async (req, res) => {
 
 const port = process.env.PORT || 4000;
 app.listen(port, '0.0.0.0', () => {
-  console.log(`SmartSpend auth API listening on 0.0.0.0:${port}`);
+  console.log(`Matumizi Leo auth API listening on 0.0.0.0:${port}`);
 });

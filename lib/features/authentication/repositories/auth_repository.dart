@@ -58,7 +58,7 @@ class LocalAuthRepository implements AuthRepository {
 
   @override
   Future<BiometricOutcome> authenticateBiometric({String? reason}) => _biometric
-      .authenticate(reason: reason ?? 'Thibitisha ili kufungua Smart Spend');
+      .authenticate(reason: reason ?? 'Thibitisha ili kufungua Matumizi Leo');
 
   @override
   Future<String> biometricLabel() => _biometric.primaryBiometricLabel();

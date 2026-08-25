@@ -7,7 +7,7 @@ import '../theme/app_colors.dart';
 /// used for text inputs and selected-track backgrounds).
 enum NeumorphicStyle { raised, inset }
 
-/// The building block for SmartSpend's soft-UI ("neumorphism") look: a flat
+/// The building block for Matumizi Leo's soft-UI ("neumorphism") look: a flat
 /// surface that reads as extruded or engraved via a paired light/dark shadow
 /// instead of a border or a single drop shadow. When [onTap] is set, the box
 /// animates from [style] toward [NeumorphicStyle.inset] while pressed —

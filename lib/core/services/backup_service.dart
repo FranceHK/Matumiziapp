@@ -111,7 +111,9 @@ class BackupService {
     };
   }
 
-  Future<List<Map<String, dynamic>>> _rows(TableInfo<Table, dynamic> table) async {
+  Future<List<Map<String, dynamic>>> _rows(
+    TableInfo<Table, dynamic> table,
+  ) async {
     final rows = await _db.select(table).get();
     return [for (final row in rows) (row as DataClass).toJson()];
   }

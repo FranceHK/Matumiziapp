@@ -1,4 +1,4 @@
-/// Shared enum vocabulary across SmartSpend features.
+/// Shared enum vocabulary across Matumizi Leo features.
 ///
 /// These are stored as text in SQLite (via Drift converters) so the schema
 /// stays human-readable and forward-compatible.

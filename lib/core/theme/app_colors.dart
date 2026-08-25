@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Central brand palette for SmartSpend.
+/// Central brand palette for Matumizi Leo.
 ///
 /// Kept framework-agnostic: the [ColorScheme]s in [AppTheme] are built from
 /// these tokens so light/dark variants stay consistent and testable.

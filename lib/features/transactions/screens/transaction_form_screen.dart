@@ -117,6 +117,14 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
       await AppDialogs.showSnack(context, 'Weka kiasi sahihi', error: true);
       return;
     }
+    if (_description.text.trim().isEmpty) {
+      await AppDialogs.showSnack(context, 'Weka jina la muamala', error: true);
+      return;
+    }
+    if (_categoryId == null) {
+      await AppDialogs.showSnack(context, 'Chagua aina ya muamala', error: true);
+      return;
+    }
     if (_walletId == null) {
       await AppDialogs.showSnack(context, 'Chagua akaunti', error: true);
       return;
@@ -259,6 +267,9 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                     ? 'Mfano: Mshahara wa mwezi'
                     : 'Mfano: Chakula cha asubuhi',
                 textCapitalization: TextCapitalization.sentences,
+                validator: (v) => (v == null || v.trim().isEmpty)
+                    ? 'Weka jina la muamala'
+                    : null,
               ),
             ),
             const SizedBox(height: 16),
@@ -747,12 +758,14 @@ class _NeumorphicField extends StatelessWidget {
     this.hintText,
     this.textCapitalization = TextCapitalization.none,
     this.maxLines = 1,
+    this.validator,
   });
 
   final TextEditingController controller;
   final String? hintText;
   final TextCapitalization textCapitalization;
   final int maxLines;
+  final String? Function(String?)? validator;
 
   @override
   Widget build(BuildContext context) {
@@ -764,6 +777,7 @@ class _NeumorphicField extends StatelessWidget {
         controller: controller,
         textCapitalization: textCapitalization,
         maxLines: maxLines,
+        validator: validator,
         decoration: InputDecoration(
           filled: false,
           border: InputBorder.none,

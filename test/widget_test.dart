@@ -31,12 +31,12 @@ void main() {
       MaterialApp(
         theme: AppTheme.light(),
         darkTheme: AppTheme.dark(),
-        home: const Scaffold(body: Center(child: Text('SmartSpend'))),
+        home: const Scaffold(body: Center(child: Text('MatumiziLeo'))),
       ),
     );
-    expect(find.text('SmartSpend'), findsOneWidget);
+    expect(find.text('MatumiziLeo'), findsOneWidget);
     expect(
-      Theme.of(tester.element(find.text('SmartSpend'))).brightness,
+      Theme.of(tester.element(find.text('MatumiziLeo'))).brightness,
       Brightness.light,
     );
   });

@@ -2,13 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../../core/providers/settings_provider.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/dialogs.dart';
 import '../../../core/widgets/neumorphic_box.dart';
 import '../../../core/widgets/pill_field.dart';
 import '../../authentication/screens/login_screen.dart';
-import '../../authentication/services/local_account_service.dart';
 import '../providers/onboarding_providers.dart';
 
 /// Currencies offered at sign-up, laid out three to a row.
@@ -43,6 +41,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _confirmPassword = TextEditingController();
   String _currency = 'TZS';
   bool _saving = false;
+  bool _obscurePassword = true;
+  bool _obscureConfirm = true;
 
   @override
   void dispose() {
@@ -59,41 +59,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _saving = true);
     try {
-      final account = await ref
-          .read(localAccountServiceProvider)
-          .createAccount(
-            email: _email.text.trim(),
-            password: _password.text,
+      // Save profile directly to local SQLite — no backend needed.
+      await ref.read(userProfileRepositoryProvider).create(
             firstName: _firstName.text.trim(),
             lastName: _lastName.text.trim(),
+            email: _email.text.trim(),
             phone: _phone.text.trim().isEmpty ? null : _phone.text.trim(),
             currencyCode: _currency,
           );
-
-      final repo = ref.read(userProfileRepositoryProvider);
-      await repo.create(
-        id: account.id,
-        firstName: account.firstName,
-        lastName: account.lastName,
-        email: account.email,
-        phone: account.phone,
-        currencyCode: account.currencyCode,
-      );
-      await ref.read(settingsProvider.notifier).setCurrency(_currency);
-      ref.read(onboardingControllerProvider.notifier).setComplete();
       if (mounted) {
+        ref.read(onboardingControllerProvider.notifier).setComplete();
         context.go('/');
-        await AppDialogs.showSnack(context, 'Karibu Smart Spend! 🎉');
-      }
-    } on LocalAccountException catch (e) {
-      if (mounted) {
-        await AppDialogs.showSnack(context, e.message, error: true);
       }
     } catch (e) {
       if (mounted) {
         await AppDialogs.showSnack(
           context,
-          'Imeshindwa kufungua akaunti: $e',
+          'Imeshindwa kuunda akaunti: $e',
           error: true,
         );
       }
@@ -126,7 +108,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             : null,
         title: const Align(
           alignment: Alignment.centerRight,
-          child: Text('Create account'),
+          child: Text('Unda Akaunti'),
         ),
       ),
       child: Form(
@@ -138,89 +120,99 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           children: [
             PillField(
               controller: _firstName,
-              hintText: 'First name',
+              hintText: 'Jina la Kwanza',
               icon: Icons.person_outline,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
               validator: (v) => (v == null || v.trim().isEmpty)
-                  ? 'Enter your first name'
+                  ? 'Weka jina la kwanza'
                   : null,
             ),
             const SizedBox(height: 16),
             PillField(
               controller: _lastName,
-              hintText: 'Last name',
+              hintText: 'Jina la Mwisho',
               icon: Icons.person_outline,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
               validator: (v) => (v == null || v.trim().isEmpty)
-                  ? 'Enter your last name'
+                  ? 'Weka jina la mwisho'
                   : null,
             ),
             const SizedBox(height: 16),
             PillField(
               controller: _email,
-              hintText: 'Email',
+              hintText: 'Barua pepe',
               icon: Icons.mail_outline,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
               validator: (v) {
                 final value = v?.trim() ?? '';
-                if (value.isEmpty) return 'Enter your email';
-                if (!_emailRegExp.hasMatch(value)) return 'Enter a valid email';
+                if (value.isEmpty) return 'Weka barua pepe yako';
+                if (!_emailRegExp.hasMatch(value)) return 'Weka barua pepe sahihi';
                 return null;
               },
             ),
             const SizedBox(height: 16),
             PillField(
               controller: _phone,
-              hintText: 'Phone number',
+              hintText: 'Nambari ya Simu',
               icon: Icons.phone_outlined,
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.next,
               validator: (v) {
                 final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
-                if (digits.length < 7) return 'Enter a valid phone number';
+                if (digits.length < 7) return 'Weka nambari ya simu sahihi';
                 return null;
               },
             ),
             const SizedBox(height: 16),
             PillField(
               controller: _password,
-              hintText: 'Password',
+              hintText: 'Nenosiri',
               icon: Icons.lock_outline,
-              obscureText: true,
+              obscureText: _obscurePassword,
+              suffixIcon: _obscurePassword
+                  ? Icons.visibility_off_outlined
+                  : Icons.visibility_outlined,
+              onSuffixTap: () =>
+                  setState(() => _obscurePassword = !_obscurePassword),
               textInputAction: TextInputAction.next,
               validator: (v) => (v == null || v.length < 6)
-                  ? 'Password must be at least 6 characters'
+                  ? 'Nenosiri liwe na herufi 6 au zaidi'
                   : null,
             ),
             const SizedBox(height: 16),
             PillField(
               controller: _confirmPassword,
-              hintText: 'Confirm password',
+              hintText: 'Thibitisha Nenosiri',
               icon: Icons.lock_outline,
-              obscureText: true,
+              obscureText: _obscureConfirm,
+              suffixIcon: _obscureConfirm
+                  ? Icons.visibility_off_outlined
+                  : Icons.visibility_outlined,
+              onSuffixTap: () =>
+                  setState(() => _obscureConfirm = !_obscureConfirm),
               textInputAction: TextInputAction.done,
               validator: (v) =>
-                  v != _password.text ? 'Passwords do not match' : null,
+                  v != _password.text ? 'Nenosiri halifanani' : null,
             ),
             const SizedBox(height: 24),
             AuthSwitchLink(
-              prompt: 'Already have an account?',
-              action: 'Log in',
+              prompt: 'Tayari una akaunti?',
+              action: 'Ingia',
               onTap: _saving ? null : () => context.push(LoginScreen.routePath),
             ),
             const SizedBox(height: 28),
             Text(
-              'What currency do you use?',
+              'Sarafu yako ni gani?',
               style: theme.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 4),
             Text(
-              'Choose your main currency to start with.',
+              'Chagua sarafu yako ili kuanza.',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: scheme.onSurfaceVariant,
               ),
@@ -232,7 +224,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             ),
             const SizedBox(height: 28),
             PillButton(
-              label: 'Create account',
+              label: 'Unda Akaunti',
               icon: Icons.check_rounded,
               busy: _saving,
               onPressed: _submit,

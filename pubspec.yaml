@@ -21,6 +21,10 @@ dependencies:
   # Navigation
   go_router: ^17.2.3
 
+  # Local backup (export/import JSON files)
+  share_plus: ^10.1.4
+  file_picker: ^8.1.7
+
   # Local database (offline-first)
   drift: 2.29.0
   drift_flutter: 0.2.4

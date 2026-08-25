@@ -2,22 +2,21 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/utils/formatters.dart';
 import '../../../core/widgets/app_page.dart';
 import '../../../core/widgets/neumorphic_box.dart';
 import '../../../core/widgets/transaction_tile.dart';
-import '../../budgets/screens/budgets_screen.dart';
+import '../../budgets/providers/budget_providers.dart';
+import '../../budgets/screens/budget_form_screen.dart';
 import '../../onboarding/providers/onboarding_providers.dart';
-import '../../reports/screens/reports_screen.dart';
 import '../../transactions/models/category_model.dart';
 import '../../transactions/models/transaction_model.dart';
 import '../../transactions/providers/transaction_providers.dart';
 import '../../transactions/screens/transaction_detail_screen.dart';
 import '../../transactions/screens/transaction_form_screen.dart';
-import '../../wallets/providers/wallet_providers.dart';
-import '../../wallets/screens/wallets_screen.dart';
 
 /// Which records the list below the chart shows.
 enum _RecordFilter { zote, zilizotoka, zilizoingia, wiki, mwezi }
@@ -35,7 +34,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final currency = ref.watch(settingsProvider).currencyCode;
-    final totalBalance = ref.watch(totalBalanceProvider).value;
     final transactions = ref.watch(transactionsProvider).value ?? const [];
     final categories = ref.watch(categoriesProvider).value ?? const [];
     final profile = ref.watch(userProfileProvider).value;
@@ -43,22 +41,43 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
     final filtered = _applyFilter(transactions, filter);
 
+    final today = DateUtils.dateOnly(DateTime.now());
+    final todayIncome = transactions
+        .where((t) => t.isIncome && DateUtils.isSameDay(t.date, today))
+        .fold<double>(0, (sum, t) => sum + t.amount);
+    final todaySpent = transactions
+        .where((t) => !t.isIncome && DateUtils.isSameDay(t.date, today))
+        .fold<double>(0, (sum, t) => sum + t.amount);
+    final todayBalance = todayIncome - todaySpent;
+
+    final budgetStatuses = ref.watch(budgetStatusesProvider).value ?? const [];
+    final now = DateTime.now();
+    final hasBudgetForMonth = budgetStatuses.any(
+      (b) => b.budget.startDate.year == now.year && b.budget.startDate.month == now.month,
+    );
+    final monthBudgets = budgetStatuses.where((b) =>
+        b.budget.startDate.year == now.year &&
+        b.budget.startDate.month == now.month).toList();
+    final totalBudget = monthBudgets.fold<double>(0, (s, b) => s + b.budget.amount);
+    final totalSpent = monthBudgets.fold<double>(0, (s, b) => s + b.spent);
+    final totalRemaining = totalBudget - totalSpent;
+
     return AppPage(
       children: [
         const SizedBox(height: 8),
         _GreetingHeader(name: profile?.firstName ?? ''),
         const SizedBox(height: 20),
-        _BalanceCard(balance: totalBalance ?? 0, currency: currency),
-        const SizedBox(height: 18),
-        const _ActionRow(),
-        const SizedBox(height: 24),
-        Text(
-          'Vitendo vya Haraka',
-          style: Theme.of(
-            context,
-          ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+        _BalanceCard(
+          todayBalance: todayBalance,
+          todayIncome: todayIncome,
+          todaySpent: todaySpent,
+          currency: currency,
+          hasBudgetForMonth: hasBudgetForMonth,
+          totalBudget: totalBudget,
+          totalSpent: totalSpent,
+          totalRemaining: totalRemaining,
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 18),
         _FilterChips(
           value: filter,
           onChange: (f) => setState(() => _filter = f),
@@ -164,22 +183,167 @@ class _GreetingHeader extends StatelessWidget {
             ],
           ),
         ),
+        Builder(
+          builder: (ctx) => NeumorphicBox(
+            onTap: () {
+              ScaffoldMessenger.of(ctx).showSnackBar(
+                SnackBar(
+                  behavior: SnackBarBehavior.floating,
+                  backgroundColor: scheme.primary,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  content: const Row(
+                    children: [
+                      Icon(Icons.check_circle_outline, color: Colors.white, size: 20),
+                      SizedBox(width: 10),
+                      Text(
+                        'Data imesasishwa!',
+                        style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+            shape: BoxShape.circle,
+            width: 42,
+            height: 42,
+            padding: EdgeInsets.zero,
+            depth: 4,
+            child: Icon(
+              Icons.sync_rounded,
+              color: scheme.onSurfaceVariant,
+              size: 22,
+            ),
+          ),
+        ),
+        const SizedBox(width: 8),
         NeumorphicBox(
-          onTap: () => context.push('/search'),
+          onTap: () => _showNotifications(context),
           shape: BoxShape.circle,
-          width: 48,
-          height: 48,
+          width: 42,
+          height: 42,
           padding: EdgeInsets.zero,
           depth: 4,
           child: Icon(
-            Icons.search_rounded,
+            Icons.notifications_outlined,
             color: scheme.onSurfaceVariant,
-            size: 24,
+            size: 22,
           ),
         ),
       ],
     );
   }
+
+  static void _showNotifications(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      useSafeArea: true,
+      backgroundColor: Theme.of(context).colorScheme.surfaceContainerLow,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (ctx) => const _NotificationSheet(),
+    );
+  }
+}
+
+class _NotificationSheet extends ConsumerWidget {
+  const _NotificationSheet();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final budgetStatuses = ref.watch(budgetStatusesProvider).value ?? [];
+    final now = DateTime.now();
+
+    final alerts = <_NotifItem>[];
+    for (final bs in budgetStatuses) {
+      if (bs.budget.startDate.year == now.year &&
+          bs.budget.startDate.month == now.month) {
+        if (bs.isOverspent) {
+          alerts.add(_NotifItem(
+            icon: Icons.warning_amber_rounded,
+            color: scheme.error,
+            title: 'Bajeti imevuka kikomo',
+            subtitle: '${bs.budget.name}: umetumia ${bs.percentUsed.round()}%',
+          ));
+        } else if (bs.progress >= 0.8) {
+          alerts.add(_NotifItem(
+            icon: Icons.info_outline_rounded,
+            color: scheme.tertiary,
+            title: 'Bajeti inakaribia kikomo',
+            subtitle: '${bs.budget.name}: umetumia ${bs.percentUsed.round()}%',
+          ));
+        }
+      }
+    }
+
+    return SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+            child: Text(
+              'Arifa',
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
+            ),
+          ),
+          const Divider(height: 1),
+          if (alerts.isEmpty)
+            Padding(
+              padding: const EdgeInsets.all(32),
+              child: Center(
+                child: Column(
+                  children: [
+                    Icon(Icons.notifications_none_rounded, size: 48, color: scheme.onSurfaceVariant),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Hakuna arifa mpya',
+                      style: theme.textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else
+            Flexible(
+              child: ListView(
+                shrinkWrap: true,
+                children: [
+                  for (final a in alerts)
+                    ListTile(
+                      leading: CircleAvatar(
+                        backgroundColor: a.color.withValues(alpha: 0.12),
+                        child: Icon(a.icon, color: a.color, size: 22),
+                      ),
+                      title: Text(a.title, style: const TextStyle(fontWeight: FontWeight.w600)),
+                      subtitle: Text(a.subtitle),
+                    ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NotifItem {
+  const _NotifItem({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+  });
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
 }
 
 // ---------------------------------------------------------------------------
@@ -187,15 +351,31 @@ class _GreetingHeader extends StatelessWidget {
 // ---------------------------------------------------------------------------
 
 class _BalanceCard extends StatelessWidget {
-  const _BalanceCard({required this.balance, required this.currency});
+  const _BalanceCard({
+    required this.todayBalance,
+    required this.todayIncome,
+    required this.todaySpent,
+    required this.currency,
+    required this.hasBudgetForMonth,
+    required this.totalBudget,
+    required this.totalSpent,
+    required this.totalRemaining,
+  });
 
-  final double balance;
+  final double todayBalance;
+  final double todayIncome;
+  final double todaySpent;
   final String currency;
+  final bool hasBudgetForMonth;
+  final double totalBudget;
+  final double totalSpent;
+  final double totalRemaining;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final fmt = NumberFormat('#,##0');
 
     return NeumorphicBox(
       padding: const EdgeInsets.all(22),
@@ -203,7 +383,7 @@ class _BalanceCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'SALIO LA MKOBA WA PESA',
+            'SALIO LA LEO',
             style: theme.textTheme.labelMedium?.copyWith(
               color: scheme.onSurfaceVariant,
               letterSpacing: 0.6,
@@ -215,12 +395,37 @@ class _BalanceCard extends StatelessWidget {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              Formatters.currency(balance, currency),
+              Formatters.currency(todayBalance, currency),
               style: theme.textTheme.displaySmall?.copyWith(
                 fontWeight: FontWeight.w800,
                 letterSpacing: -1,
+                color: todayBalance >= 0 ? scheme.onSurface : scheme.error,
               ),
             ),
+          ),
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              Icon(Icons.trending_up_rounded, size: 16, color: Colors.green),
+              const SizedBox(width: 4),
+              Text(
+                'Mapato: TSh ${fmt.format(todayIncome)}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: Colors.green,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(width: 16),
+              Icon(Icons.trending_down_rounded, size: 16, color: scheme.error),
+              const SizedBox(width: 4),
+              Text(
+                'Matumizi: TSh ${fmt.format(todaySpent)}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.error,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 6),
           Text(
@@ -229,97 +434,86 @@ class _BalanceCard extends StatelessWidget {
               color: scheme.onSurfaceVariant,
             ),
           ),
-          const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: NeumorphicButton(
-              onPressed: () => context.push(TransactionFormScreen.routePath),
-              padding: const EdgeInsets.symmetric(vertical: 16),
+          const SizedBox(height: 16),
+          if (hasBudgetForMonth) ...[
+            _BudgetSummaryRow(
+              label: 'Bajeti',
+              value: 'TSh ${fmt.format(totalBudget)}',
+              color: scheme.primary,
+              icon: Icons.account_balance_wallet_outlined,
+            ),
+            const SizedBox(height: 8),
+            _BudgetSummaryRow(
+              label: 'Imetumika',
+              value: 'TSh ${fmt.format(totalSpent)}',
+              color: scheme.error,
+              icon: Icons.trending_down_rounded,
+            ),
+            const SizedBox(height: 8),
+            _BudgetSummaryRow(
+              label: 'Imesalia',
+              value: 'TSh ${fmt.format(totalRemaining)}',
+              color: totalRemaining >= 0 ? Colors.green : scheme.error,
+              icon: totalRemaining >= 0
+                  ? Icons.check_circle_outline_rounded
+                  : Icons.warning_amber_rounded,
+            ),
+          ] else ...[
+            NeumorphicButton(
+              onPressed: () => context.push(BudgetFormScreen.routePath),
+              padding: const EdgeInsets.symmetric(vertical: 14),
               borderRadius: 18,
               child: const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.add_rounded, size: 20),
                   SizedBox(width: 8),
-                  Text('Weka Pesa'),
+                  Text('Tengeneza Bajeti Mpya'),
                 ],
               ),
             ),
-          ),
+          ],
         ],
       ),
     );
   }
 }
 
-// ---------------------------------------------------------------------------
-// Quick actions
-// ---------------------------------------------------------------------------
-
-class _ActionRow extends StatelessWidget {
-  const _ActionRow();
-
-  @override
-  Widget build(BuildContext context) {
-    return NeumorphicBox(
-      padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: [
-          _ActionButton(
-            icon: Icons.trending_down_rounded,
-            label: 'Matumizi',
-            onTap: () => context.push(TransactionFormScreen.routePath),
-          ),
-          _ActionButton(
-            icon: Icons.account_balance_wallet_outlined,
-            label: 'Akaunti',
-            onTap: () => context.push(WalletsScreen.routePath),
-          ),
-          _ActionButton(
-            icon: Icons.track_changes_rounded,
-            label: 'Bajeti',
-            onTap: () => context.push(BudgetsScreen.routePath),
-          ),
-          _ActionButton(
-            icon: Icons.insert_chart_outlined_rounded,
-            label: 'Ripoti',
-            onTap: () => context.push(ReportsScreen.routePath),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ActionButton extends StatelessWidget {
-  const _ActionButton({
-    required this.icon,
+class _BudgetSummaryRow extends StatelessWidget {
+  const _BudgetSummaryRow({
     required this.label,
-    required this.onTap,
+    required this.value,
+    required this.color,
+    required this.icon,
   });
 
-  final IconData icon;
   final String label;
-  final VoidCallback onTap;
+  final String value;
+  final Color color;
+  final IconData icon;
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    final theme = Theme.of(context);
+    return Row(
       children: [
-        NeumorphicBox(
-          onTap: onTap,
-          shape: BoxShape.circle,
-          width: 60,
-          height: 60,
-          padding: EdgeInsets.zero,
-          depth: 5,
-          child: Icon(icon, color: scheme.primary, size: 26),
+        Icon(icon, size: 18, color: color),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            label,
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         ),
-        const SizedBox(height: 8),
-        Text(label, style: Theme.of(context).textTheme.labelMedium),
+        Text(
+          value,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: color,
+          ),
+        ),
       ],
     );
   }

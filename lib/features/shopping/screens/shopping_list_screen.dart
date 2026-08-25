@@ -947,27 +947,32 @@ class _ItemRow extends StatelessWidget {
     final number = NumberFormat('#,##0');
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
         children: [
-          Checkbox(
-            value: item.checked,
-            onChanged: (_) => onToggle(),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(5),
+          SizedBox(
+            width: 32,
+            height: 32,
+            child: Checkbox(
+              value: item.checked,
+              onChanged: (_) => onToggle(),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
+              ),
+              visualDensity: VisualDensity.compact,
+              activeColor: _accent,
             ),
-            visualDensity: VisualDensity.compact,
-            activeColor: _accent,
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   item.name,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     fontWeight: FontWeight.w700,
+                    fontSize: 15,
                     decoration: item.checked
                         ? TextDecoration.lineThrough
                         : null,
@@ -977,20 +982,30 @@ class _ItemRow extends StatelessWidget {
                         : scheme.onSurface,
                   ),
                 ),
+                const SizedBox(height: 2),
                 Text(
                   'TSh ${number.format(item.price)} × ${item.quantity}',
                   style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: scheme.onSurfaceVariant,
+                    fontSize: 12,
                   ),
                 ),
               ],
             ),
           ),
-          Text(
-            'TSh ${number.format(item.total)}',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: _accent,
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: _accent.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Text(
+              'TSh ${number.format(item.total)}',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: _accent,
+                fontSize: 13,
+              ),
             ),
           ),
           const SizedBox(width: 4),

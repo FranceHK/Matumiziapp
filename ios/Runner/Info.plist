@@ -5,13 +5,13 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Smart Spend</string>
+	<string>Matumizi Leo</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>Smart Spend inatumia Face ID au alama ya kidole kufungua app yako.</string>
+	<string>Matumizi Leo inatumia Face ID au alama ya kidole kufungua app yako.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Smart Spend inahitaji ruhusa ya picha ili uchague picha ya wasifu wako.</string>
+	<string>Matumizi Leo inahitaji ruhusa ya picha ili uchague picha ya wasifu wako.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Smart Spend inahitaji kamera ili upige picha ya wasifu wako.</string>
+	<string>Matumizi Leo inahitaji kamera ili upige picha ya wasifu wako.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -19,7 +19,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>smartspend</string>
+	<string>Matumizi Leo</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

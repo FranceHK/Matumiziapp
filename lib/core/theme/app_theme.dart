@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import 'app_typography.dart';
 
-/// Builds the Material 3 [ThemeData] for SmartSpend.
+/// Builds the Material 3 [ThemeData] for Matumizi Leo.
 ///
 /// Two static factories — [light] and [dark] — share the same component
 /// styling while swapping the [ColorScheme]. Cards are rounded with soft

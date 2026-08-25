@@ -90,7 +90,7 @@ class _SearchHint extends StatelessWidget {
   Widget build(BuildContext context) {
     return const EmptyState(
       icon: Icons.search,
-      title: 'Search Smart Spend',
+      title: 'Search Matumizi Leo',
       subtitle: 'Find any transaction, wallet, budget, goal or debt.',
     );
   }

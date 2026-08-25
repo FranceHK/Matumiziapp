@@ -17,20 +17,20 @@ Future<void> main() async {
   runApp(
     ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
-      child: const SmartSpendApp(),
+      child: const MatumiziLeoApp(),
     ),
   );
 }
 
 /// Root widget: wires Riverpod, theming and the GoRouter shell.
-class SmartSpendApp extends ConsumerStatefulWidget {
-  const SmartSpendApp({super.key});
+class MatumiziLeoApp extends ConsumerStatefulWidget {
+  const MatumiziLeoApp({super.key});
 
   @override
-  ConsumerState<SmartSpendApp> createState() => _SmartSpendAppState();
+  ConsumerState<MatumiziLeoApp> createState() => _MatumiziLeoAppState();
 }
 
-class _SmartSpendAppState extends ConsumerState<SmartSpendApp> {
+class _MatumiziLeoAppState extends ConsumerState<MatumiziLeoApp> {
   @override
   void initState() {
     super.initState();

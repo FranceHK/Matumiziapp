@@ -17,11 +17,11 @@ import '../../transactions/screens/transaction_form_screen.dart';
 import '../providers/reports_providers.dart';
 
 enum _ReportRange {
-  thisMonth('This month'),
-  lastMonth('Last month'),
-  last3Months('Last 3 months'),
-  thisYear('This year'),
-  allTime('All time');
+  thisMonth('Mwezi huu'),
+  lastMonth('Mwezi uliopita'),
+  last3Months('Miezi 3 iliyoita'),
+  thisYear('Mwaka huu'),
+  allTime('Muda wote');
 
   const _ReportRange(this.label);
 
@@ -66,10 +66,10 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
 
     return AppPage(
       appBar: AppBar(
-        title: const Text('Reports'),
+        title: const Text('Ripoti'),
         actions: [
           IconButton(
-            tooltip: 'Add expense',
+            tooltip: 'Ongeza muamala',
             icon: const Icon(Icons.add_chart),
             onPressed: () => context.push(TransactionFormScreen.routeFor()),
           ),
@@ -125,9 +125,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     AppCard(
                       child: EmptyState(
                         icon: Icons.insights_outlined,
-                        title: 'No activity in this period',
-                        subtitle: 'Add transactions to see your reports.',
-                        actionLabel: 'Add expense',
+                        title: 'Hakuna shughuli kipindi hiki',
+                        subtitle: 'Ongeza muamala kuona ripoti yako.',
+                        actionLabel: 'Ongeza matumizi',
                         onAction: () =>
                             context.push(TransactionFormScreen.routeFor()),
                       ),
@@ -135,7 +135,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                   const SizedBox(height: 8),
                   Center(
                     child: Text(
-                      'Smart Spend',
+                      'Matumizi Leo',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),
@@ -168,7 +168,7 @@ class _SummaryRow extends StatelessWidget {
       child: Row(
         children: [
           _Item(
-            label: 'Income',
+            label: 'Mapato',
             amount: summary.income,
             currency: currency,
             color: scheme.primary,
@@ -179,7 +179,7 @@ class _SummaryRow extends StatelessWidget {
             color: scheme.outlineVariant.withValues(alpha: 0.5),
           ),
           _Item(
-            label: 'Spent',
+            label: 'Matumizi',
             amount: summary.expense,
             currency: currency,
             color: scheme.error,
@@ -190,7 +190,7 @@ class _SummaryRow extends StatelessWidget {
             color: scheme.outlineVariant.withValues(alpha: 0.5),
           ),
           _Item(
-            label: 'Net',
+            label: 'Neti',
             amount: net,
             currency: currency,
             color: net >= 0 ? scheme.primary : scheme.error,
@@ -257,7 +257,7 @@ class _TrendCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Income vs spending',
+            'Mapato vs Matumizi',
             style: theme.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.w700,
             ),
@@ -265,9 +265,9 @@ class _TrendCard extends StatelessWidget {
           const SizedBox(height: 4),
           Row(
             children: [
-              _LegendDot(color: scheme.primary, label: 'Income'),
+              _LegendDot(color: scheme.primary, label: 'Mapato'),
               const SizedBox(width: 14),
-              _LegendDot(color: scheme.error, label: 'Spending'),
+              _LegendDot(color: scheme.error, label: 'Matumizi'),
             ],
           ),
           const SizedBox(height: 20),
@@ -276,7 +276,7 @@ class _TrendCard extends StatelessWidget {
               height: 160,
               child: Center(
                 child: Text(
-                  'Nothing recorded in this period',
+                  'Hakuna taarifa kipindi hiki',
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                   ),
@@ -296,7 +296,7 @@ class _TrendCard extends StatelessWidget {
                       tooltipBorder: BorderSide(color: scheme.inverseSurface),
                       getTooltipItem: (group, groupIndex, rod, rodIndex) {
                         final month = months[group.x];
-                        final label = rodIndex == 0 ? 'Income' : 'Spending';
+                        final label = rodIndex == 0 ? 'Mapato' : 'Matumizi';
                         final value = rodIndex == 0
                             ? month.income
                             : month.expense;
@@ -412,14 +412,14 @@ class _CategoryBreakdownCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Spending by category',
+          'Matumizi kwa Aina',
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.w700,
           ),
         ),
         const SizedBox(height: 4),
         Text(
-          'Where your money went',
+          'Pesa yako ilikwenda wapi',
           style: theme.textTheme.bodySmall?.copyWith(
             color: scheme.onSurfaceVariant,
           ),
@@ -431,7 +431,7 @@ class _CategoryBreakdownCard extends StatelessWidget {
                   padding: const EdgeInsets.all(20),
                   child: Center(
                     child: Text(
-                      'No expenses in this period',
+                      'Hakuna matumizi kipindi hiki',
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: scheme.onSurfaceVariant,
                       ),

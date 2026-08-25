@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'neumorphic_box.dart';
 
-/// Themed, raised neumorphic surface. The default look for all SmartSpend
+/// Themed, raised neumorphic surface. The default look for all Matumizi Leo
 /// cards/panels.
 class AppCard extends StatelessWidget {
   const AppCard({

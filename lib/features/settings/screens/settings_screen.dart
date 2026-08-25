@@ -1,3 +1,7 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +11,7 @@ import '../../../core/config/app_config.dart';
 import '../../../core/constants/profile_banners.dart';
 import '../../../core/models/app_settings.dart';
 import '../../../core/providers/notification_provider.dart';
+import '../../../core/providers/security_provider.dart';
 import '../../../core/providers/settings_provider.dart';
 import '../../../core/services/avatar_store.dart';
 import '../../../core/utils/formatters.dart';
@@ -25,6 +30,7 @@ import '../../onboarding/providers/onboarding_providers.dart';
 import '../../transactions/providers/transaction_providers.dart';
 import '../../wallets/models/wallet_model.dart';
 import '../../wallets/providers/wallet_providers.dart';
+import '../providers/backup_providers.dart';
 import '../widgets/settings_tile.dart';
 import 'legal_screen.dart';
 import 'security_screen.dart';
@@ -1380,6 +1386,8 @@ class _SettingsSheet extends ConsumerWidget {
                     ],
                   ),
                 ),
+                SectionHeader(title: 'Backup'),
+                const AppCard(child: _BackupSection()),
               ],
             ),
           ),
@@ -1611,6 +1619,98 @@ class _WalletSheet extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Local backup controls (export/import JSON files).
+class _BackupSection extends ConsumerWidget {
+  const _BackupSection();
+
+  Future<void> _run(
+    BuildContext context,
+    WidgetRef ref,
+    Future<String> Function() action,
+  ) async {
+    try {
+      final message = await action();
+      if (context.mounted) await AppDialogs.showSnack(context, message);
+    } catch (e) {
+      if (context.mounted) {
+        await AppDialogs.showSnack(context, '$e', error: true);
+      }
+    }
+  }
+
+  Future<void> _confirmRestore(BuildContext context, WidgetRef ref) async {
+    final confirmed = await AppDialogs.confirm(
+      context,
+      title: 'Rejesha nakala?',
+      message:
+          'Data yote kwenye simu hii itabadilishwa na nakala. '
+          'Hii haiwezi kutenduliwa.',
+      confirmLabel: 'Rejesha',
+      destructive: true,
+    );
+    if (confirmed != true || !context.mounted) return;
+
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: ['json'],
+    );
+    if (result == null || result.files.isEmpty) return;
+    if (!context.mounted) return;
+
+    final file = result.files.first;
+    if (file.path == null) return;
+    final json = jsonDecode(await File(file.path!).readAsString());
+    if (json is! Map<String, dynamic>) {
+      await AppDialogs.showSnack(context, 'Faili si nakala sahihi.', error: true);
+      return;
+    }
+
+    await _run(
+      context,
+      ref,
+      () => ref.read(backupControllerProvider.notifier).restoreFromJson(json),
+    );
+  }
+
+  Widget _trailing(bool spinning) => spinning
+      ? const SizedBox(
+          width: 18,
+          height: 18,
+          child: CircularProgressIndicator(strokeWidth: 2),
+        )
+      : const Icon(Icons.chevron_right, size: 20);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final progress = ref.watch(backupControllerProvider);
+
+    return Column(
+      children: [
+        SettingsTile(
+          icon: Icons.share_outlined,
+          title: 'Hamisha nakala',
+          subtitle: 'Hifadhi data kwenye faili JSON',
+          trailing: _trailing(progress.action == 'backup'),
+          onTap: progress.busy
+              ? null
+              : () => _run(
+                  context,
+                  ref,
+                  () => ref.read(backupControllerProvider.notifier).backUp(),
+                ),
+        ),
+        SettingsTile(
+          icon: Icons.file_download_outlined,
+          title: 'Rejesha nakala',
+          subtitle: 'Badilisha data na faili la JSON',
+          trailing: _trailing(progress.action == 'restore'),
+          onTap: progress.busy ? null : () => _confirmRestore(context, ref),
+        ),
+      ],
     );
   }
 }
